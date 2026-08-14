@@ -1,0 +1,23 @@
+# Virtual Environment
+venv/
+env/
+.venv/
+
+# Python Cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# SQLite Database & Local Data
+*.db
+receipts.db
+
+# Uploaded Files & Temporary Images
+uploads/
+images/temp_*
+
+# OS & IDE Files
+.DS_Store
+.vscode/
+.idea/
+.gemini/

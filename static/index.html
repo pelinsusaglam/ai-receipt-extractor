@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="UTF-8">
+    <title>ReceiptAI</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script src="js/script.js" defer></script>
+</head>
+
+<body>
+    <header class="top-header">
+    </header>
+    <div class="app-layout">
+        <aside class="sidebar">
+            <div class="dashboard" id="nav-dashboard">
+                <i class="fa-solid fa-house"></i>
+                <h4>Ana Sayfa</h4>
+            </div>
+            <div class="gecmis-belgeler" id="nav-gecmis">
+                <i class="fa-solid fa-clock-rotate-left"></i>
+                <h4>Geçmiş Belgeler</h4>
+            </div>
+            <div class="logout-section">
+                <div class="logout">
+                    <i class="fa-solid fa-user"></i>
+                    <h4>Pelin
+                    </h4>
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                </div>
+            </div>
+        </aside>
+        <div class="main-wrapper">
+            <div class="main-content">
+
+                <div class="container" id="dashboard-page">
+
+                    <div class="loading-section">
+                        <h2>Yeni Belge Yükle</h2>
+                        <p>JPG, PNG veya PDF formatında belgenizi yükleyin</p>
+                        <button class="upload-button">
+                            <i class="fa-solid fa-arrow-up-from-bracket"></i> Yükle
+                        </button>
+                        <input type="file" id="file-input" accept="image/*,.pdf" style="display: none;">
+                    </div>
+                    <div class="preview-container">
+                        <div class="image-section">
+                            <div class="placeholder-box">
+                                <i class="fa-regular fa-image placeholder-icon"></i>
+                                <p>Yüklenen görsel önizlemesi burada görünecek</p>
+                            </div>
+                        </div>
+                        <div class="text-section">
+                            <div class="placeholder-box">
+                                <i class="fa-regular fa-file-lines placeholder-icon"></i>
+                                <p>Çıkarılan fiş verileri burada görünecek</p>
+                            </div>
+                        </div>
+                    </div>
+                    <button class="confirm-button hidden">
+                        <i class="fa-solid fa-check"></i> Onayla
+                    </button>
+                </div>
+                <div class="container hidden" id="gecmis-page">
+                    <div class="receipts-section">
+                        <div class="receipts-header">
+                            <h2>Geçmiş Belgeler</h2>
+                        </div>
+
+                        <div class="table-wrapper">
+                            <table class="receipts-table">
+                                <thead>
+                                    <tr>
+                                        <th>Mağaza</th>
+                                        <th>Eklenme Tarihi</th>
+                                        <th>Görsel</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="receipts-table-body">
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="pagination-container" id="pagination-controls">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- FİŞ DETAY POP-UP MODAL -->
+    <div id="receipt-modal" class="modal-overlay hidden">
+        <div class="modal-content">
+            <button class="modal-close-btn" id="modal-close">&times;</button>
+
+            <div class="modal-body">
+                <div class="modal-left">
+                    <img id="modal-receipt-img" src="" alt="Fiş Görseli">
+                </div>
+                <div class="modal-right">
+                    <h3 id="modal-company-name">Mağaza Adı</h3>
+
+                    <div class="modal-info-grid">
+                        <p><strong>Tarih:</strong> <span id="modal-date">-</span></p>
+                        <p><strong>Fiş No:</strong> <span id="modal-receipt-no">-</span></p>
+                        <p><strong>KDV:</strong> <span id="modal-tax">-</span> <span class="modal-currency">₺</span></p>
+                        <p><strong>Toplam:</strong> <span id="modal-total">-</span> <span class="modal-currency">₺</span></p>
+                    </div>
+
+                    <h4>Satın Alınan Ürünler</h4>
+                    <div class="modal-items-wrapper">
+                        <table class="modal-items-table">
+                            <thead>
+                                <tr>
+                                    <th>Ürün Adı</th>
+                                    <th>KDV</th>
+                                    <th>Fiyat</th>
+                                </tr>
+                            </thead>
+                            <tbody id="modal-items-body">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>
