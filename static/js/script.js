@@ -1,3 +1,6 @@
+if (!localStorage.getItem('currentUser') && !window.location.pathname.includes('login.html')) {
+    window.location.href = '/login.html';
+}
 const navDashboard = document.getElementById('nav-dashboard');
 const navGecmis = document.getElementById('nav-gecmis');
 
@@ -5,33 +8,49 @@ const dashboardPage = document.getElementById('dashboard-page');
 const gecmisPage = document.getElementById('gecmis-page');
 
 const confirmBtn = document.querySelector('.confirm-button');
-const uploadBtn = document.querySelector('.upload-button');
+const btnFile = document.getElementById('btn-file');
+const btnCamera = document.getElementById('btn-camera');
 const fileInput = document.getElementById('file-input');
+const cameraInput = document.getElementById('camera-input');
 
 let currentExtractData = null;
 let allReceipts = [];
 let currentPage = 1;
 const itemsPerPage = 6;
 
-navDashboard.addEventListener('click', function () {
-    dashboardPage.classList.remove('hidden');
-    gecmisPage.classList.add('hidden');
-});
-
-navGecmis.addEventListener('click', function () {
-    gecmisPage.classList.remove('hidden');
-    dashboardPage.classList.add('hidden');
-});
-
-uploadBtn.addEventListener('click', function () {
-    fileInput.click();
-});
+// Ana Sayfa butonuna basılınca Ana Sayfayı göster
+if (navDashboard) {
+    navDashboard.addEventListener('click', function () {
+        dashboardPage.classList.remove('hidden');
+        gecmisPage.classList.add('hidden');
+    });
+}
 
 
-fileInput.addEventListener('change', function (event) {
+// Dosya Seç butonuna basılınca galeriyi aç
+if (btnFile) {
+    btnFile.addEventListener('click', function () {
+        fileInput.click();
+    });
+}
+
+// Kamera butonuna basılınca telefonun kamerasını aç
+if (btnCamera) {
+    btnCamera.addEventListener('click', function () {
+        cameraInput.click();
+    });
+}
+
+// Hem dosya hem kamera çekimi için ortak analiz dinleyicisi
+if (fileInput) fileInput.addEventListener('change', handleFileSelect);
+if (cameraInput) cameraInput.addEventListener('change', handleFileSelect);
+
+// Resim seçildiğinde veya Kamera ile çekildiğinde çalışacak fonksiyon
+function handleFileSelect(event) {
     const file = event.target.files[0];
     if (file && file.type.startsWith('image/')) {
 
+        // 1. Ekrandaki önizleme kutusuna resmi basıyoruz
         const reader = new FileReader();
         reader.onload = function (e) {
             const imageSection = document.querySelector('.image-section');
@@ -39,6 +58,7 @@ fileInput.addEventListener('change', function (event) {
         };
         reader.readAsDataURL(file);
 
+        // 2. Yapay zeka bekleniyor spinner'ı gösteriyoruz
         const textSection = document.querySelector('.text-section');
         textSection.innerHTML = `
             <div class="placeholder-box">
@@ -50,6 +70,7 @@ fileInput.addEventListener('change', function (event) {
         const formData = new FormData();
         formData.append('file', file);
 
+        // 3. Çekilen resmi Gemini AI analizi için sunucuya gönderiyoruz
         fetch('/api/analyze', {
             method: 'POST',
             body: formData
@@ -94,7 +115,6 @@ fileInput.addEventListener('change', function (event) {
                     </div>
                 `;
 
-                    const confirmBtn = document.querySelector('.confirm-button');
                     if (confirmBtn) {
                         confirmBtn.classList.remove('hidden');
                     }
@@ -107,10 +127,17 @@ fileInput.addEventListener('change', function (event) {
                 textSection.innerHTML = `<p style="color: red; padding: 20px;">Sunucu ile iletişim kurulamadı!</p>`;
             });
     }
-});
+}
+
 
 confirmBtn.addEventListener('click', function () {
-    const file = fileInput.files[0];
+    // Fotoğrafın nereden geldiğini kontrol et (Galeri veya Kamera)
+    const file = (fileInput && fileInput.files[0]) || (cameraInput && cameraInput.files[0]);
+
+    if (!file || !currentExtractData) {
+        alert("Lütfen önce geçerli bir fiş fotoğrafı yükleyin veya çekin.");
+        return;
+    }
 
     const formData = new FormData();
     formData.append('file', file);
@@ -123,7 +150,7 @@ confirmBtn.addEventListener('click', function () {
         .then(response => response.json())
         .then(res => {
             if (res.status === 'success') {
-                alert("Fiş verileri veritabanına kaydedildi.");
+                alert("Fiş verileri veritabanına başarıyla kaydedildi!");
                 location.reload();
             } else {
                 alert("Hata: " + (res.message || "Bir hata oluştu"));
@@ -134,6 +161,7 @@ confirmBtn.addEventListener('click', function () {
             alert("Kayıt sırasında bir hata oluştu.");
         });
 });
+
 
 document.querySelector('.image-section').addEventListener('click', function (e) {
     if (e.target.tagName === 'IMG') {
@@ -263,5 +291,58 @@ document.getElementById('modal-close')?.addEventListener('click', function () {
 document.getElementById('receipt-modal')?.addEventListener('click', function (e) {
     if (e.target === this) {
         this.classList.add('hidden');
+    }
+});
+
+// --- OTURUM KONTROLÜ VE LOGOUT ---
+document.addEventListener('DOMContentLoaded', function () {
+    // 1. Tarayıcı hafızasında oturum var mı kontrol et
+    const savedUser = localStorage.getItem('currentUser');
+
+    // Eğer kullanıcı giriş yapmamışsa doğrudan login.html sayfasına yönlendir!
+    if (!savedUser) {
+        window.location.href = '/login.html';
+        return;
+    }
+
+    // 2. Giriş yapılmışsa kullanıcının sadece ilk adını alıp sol alta yazdır (örn: "Pelin" veya "Ahmet")
+    const user = JSON.parse(savedUser);
+    const userNameDisplay = document.getElementById('user-name-display');
+    if (userNameDisplay) {
+        userNameDisplay.textContent = user.first_name || user.full_name;
+    }
+});
+
+// 3. ÇIKIŞ YAP (LOGOUT) BUTONU
+const logoutBtn = document.getElementById('logout-btn');
+if (logoutBtn) {
+    logoutBtn.addEventListener('click', function () {
+        // Oturumu sil ve login sayfasına fırlat
+        localStorage.removeItem('currentUser');
+        window.location.href = '/login.html';
+    });
+}
+
+
+// Gerçek Mobil veya Tablet Cihaz mı Kontrol Et
+function isRealMobileDevice() {
+    const userAgent = navigator.userAgent || navigator.vendor || window.opera;
+    // Android, iPhone, iPad, iPod vb. tespiti
+    const isMobileUA = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(userAgent);
+    // Dokunmatik ekran tespiti
+    const isTouchDevice = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
+
+    return isMobileUA || isTouchDevice;
+}
+
+// Sayfa yüklendiğinde Kamera butonunu sadece GERÇEK mobil cihazlarda göster
+document.addEventListener('DOMContentLoaded', function () {
+    const btnCamera = document.getElementById('btn-camera');
+    if (btnCamera) {
+        if (isRealMobileDevice()) {
+            btnCamera.style.display = 'inline-flex'; // Gerçek telefonda aç
+        } else {
+            btnCamera.style.display = 'none'; // Masaüstü bilgisayarda gizle
+        }
     }
 });

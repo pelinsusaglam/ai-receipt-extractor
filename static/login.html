@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Giriş Yap - ReceiptAI</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+
+<body class="login-body">
+    <div class="login-card">
+        <div class="login-header">
+            <i class="fa-solid fa-receipt login-logo"></i>
+            <h2 id="auth-title">ReceiptAI Giriş</h2>
+            <p id="auth-subtitle">Hesabınıza erişmek için bilgilerinizi girin</p>
+        </div>
+
+        <form id="auth-form">
+            <div class="input-group">
+                <label for="auth-fullname">Ad Soyad</label>
+                <input type="text" id="auth-fullname" required autocomplete="off">
+            </div>
+            <div class="input-group">
+                <label for="auth-password">Şifre</label>
+                <input type="password" id="auth-password" required>
+            </div>
+            <div id="auth-error" class="auth-error-msg hidden"></div>
+            <button type="submit" id="auth-submit-btn" class="auth-btn">Giriş Yap</button>
+        </form>
+    </div>
+    <script>
+        const authForm = document.getElementById('auth-form');
+        const authFullName = document.getElementById('auth-fullname');
+        const authPassword = document.getElementById('auth-password');
+        const authError = document.getElementById('auth-error');
+
+        authForm.addEventListener('submit', function (e) {
+            e.preventDefault();
+
+            const fullNameVal = authFullName.value.trim();
+            const passwordVal = authPassword.value;
+
+            authError.classList.add('hidden');
+
+            fetch('/api/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    full_name: fullNameVal,
+                    password: passwordVal
+                })
+            })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.status === 'success') {
+                        localStorage.setItem('currentUser', JSON.stringify(data.user));
+
+                        window.location.href = '/index.html';
+                    } else {
+                        authError.textContent = data.message || 'Hatalı giriş!';
+                        authError.classList.remove('hidden');
+                    }
+                })
+                .catch(err => {
+                    console.error("Giriş hatası:", err);
+                    authError.textContent = 'Sunucuyla bağlantı kurulamadı!';
+                    authError.classList.remove('hidden');
+                });
+        });
+    </script>
+</body>
+
+</html>

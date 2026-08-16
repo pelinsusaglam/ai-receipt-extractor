@@ -1,5 +1,7 @@
 import sqlite3 
 from cryptography.fernet import Fernet
+import hashlib
+import os
 
 SECRET_KEY = b'uF8w1S9hZqR4kP2xX7vN3mQ6tY8uI1oP0aS3dF6gH9j='
 
@@ -33,3 +35,17 @@ def get_api_key(key_name):
         return decrypted_bytes.decode()
     else:
         return None
+
+def hash_password(password: str) -> str:
+    salt = os.urandom(16)
+    pwd_hash = hashlib.pbkdf2_hmac('sha256', password.encode('utf-8'), salt, 100000)
+    return salt.hex() + ':' + pwd_hash.hex()
+
+def verify_password(stored_password_hash: str, provided_password: str) -> bool:
+    try: 
+        salt_hex, pwd_hash_hex = stored_password_hash.split(":")
+        salt = bytes.fromhex(salt_hex)
+        new_hash = hashlib.pbkdf2_hmac('sha256', provided_password.encode('utf-8'), salt, 100000)
+        return new_hash.hex() == pwd_hash_hex
+    except Exception:
+        return False

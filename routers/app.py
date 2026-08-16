@@ -6,9 +6,20 @@ from fastapi import FastAPI, File, UploadFile, Form
 from fastapi.staticfiles import StaticFiles
 from database.db import init_db, DB_PATH
 from services.gemini_service import analyze_receipt_image
+from pydantic import BaseModel
+from database.security import hash_password, verify_password
+
 
 
 app = FastAPI()
+
+class RegisterRequest(BaseModel):
+    full_name: str
+    password: str
+
+class LoginRequest(BaseModel):
+    full_name: str
+    password: str
 
 init_db()
 
@@ -138,5 +149,51 @@ async def get_receipt_detail(receipt_id: int):
         "items": [dict(item) for item in items]
     }
 
+@app.post("/api/register")
+async def register(req: RegisterRequest):
+    conn = sqlite3.connect(DB_PATH)
+    cursor = conn.cursor()
+
+    cursor.execute("SELECT id FROM users WHERE full_name= ?", (req.full_name.strip(),))
+    if cursor.fetchone():
+        conn.close()
+        return {"status": "error", "message": "Kullanıcı zaten kayıtlı"}
+    
+    hashed_pwd = hash_password(req.password)
+
+    cursor.execute(
+        "INSERT INTO users (full_name, password) VALUES (?, ?)",
+        (req.full_name.strip(), hashed_pwd)
+    )
+    conn.commit()
+    conn.close()
+    return {"status": "success", "message": "Kayıt başarıyla oluşturuldu!"}
+
+@app.post("/api/login")
+async def login(req: LoginRequest):
+    conn = sqlite3.connect(DB_PATH)
+    conn.row_factory = sqlite3.Row
+    cursor = conn.cursor()
+
+    cursor.execute("SELECT * FROM users WHERE full_name = ?", (req.full_name.strip(),))
+    user = cursor.fetchone()
+    conn.close()
+    if not user:
+        return {"status": "error", "message": "Kullanıcı bulunamadı veya şifre hatalı!"}
+    if not verify_password(user["password"], req.password):
+        return {"status": "error", "message": "Kullanıcı bulunamadı veya şifre hatalı!"}
+    full_name = user["full_name"]
+    first_name = full_name.split()[0] if full_name else full_name
+    return {
+        "status": "success",
+        "message": "Giriş başarılı!",
+        "user": {
+            "id": user["id"],
+            "full_name": full_name,
+            "first_name": first_name
+        }
+    }
+
 app.mount("/images", StaticFiles(directory="images"), name="images")
 app.mount("/", StaticFiles(directory="static", html=True), name="static")
+

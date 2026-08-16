@@ -3,6 +3,7 @@
 
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ReceiptAI</title>
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
@@ -23,11 +24,9 @@
                 <h4>Geçmiş Belgeler</h4>
             </div>
             <div class="logout-section">
-                <div class="logout">
-                    <i class="fa-solid fa-user"></i>
-                    <h4>Pelin
-                    </h4>
-                    <i class="fa-solid fa-right-from-bracket"></i>
+                <div class="logout" id="logout-btn">
+                    <h4 id="user-name-display">Giriş Yap</h4>
+                    <i class="fa-solid fa-right-from-bracket" id="logout-icon" title="Çıkış Yap"></i>
                 </div>
             </div>
         </aside>
@@ -37,13 +36,25 @@
                 <div class="container" id="dashboard-page">
 
                     <div class="loading-section">
-                        <h2>Yeni Belge Yükle</h2>
-                        <p>JPG, PNG veya PDF formatında belgenizi yükleyin</p>
-                        <button class="upload-button">
-                            <i class="fa-solid fa-arrow-up-from-bracket"></i> Yükle
-                        </button>
+                        <div class="loading-text">
+                            <h2>Yeni Belge Yükle veya Fotoğraf Çek</h2>
+                            <p>JPG, PNG veya PDF formatında belgenizi yükleyin</p>
+                        </div>
+                        <div class="upload-buttons-wrapper">
+                            <button class="upload-button" id="btn-file">
+                                <i class="fa-solid fa-arrow-up-from-bracket"></i> Yükle
+                            </button>
+                            <!-- Sadece Mobil & Tablette Görünecek Kamera Butonu -->
+                            <button class="upload-button camera-btn" id="btn-camera">
+                                <i class="fa-solid fa-camera"></i> Kamera ile Çek
+                            </button>
+                        </div>
+
                         <input type="file" id="file-input" accept="image/*,.pdf" style="display: none;">
+                        <input type="file" id="camera-input" accept="image/*" capture="environment"
+                            style="display: none;">
                     </div>
+
                     <div class="preview-container">
                         <div class="image-section">
                             <div class="placeholder-box">
@@ -105,7 +116,8 @@
                         <p><strong>Tarih:</strong> <span id="modal-date">-</span></p>
                         <p><strong>Fiş No:</strong> <span id="modal-receipt-no">-</span></p>
                         <p><strong>KDV:</strong> <span id="modal-tax">-</span> <span class="modal-currency">₺</span></p>
-                        <p><strong>Toplam:</strong> <span id="modal-total">-</span> <span class="modal-currency">₺</span></p>
+                        <p><strong>Toplam:</strong> <span id="modal-total">-</span> <span
+                                class="modal-currency">₺</span></p>
                     </div>
 
                     <h4>Satın Alınan Ürünler</h4>
