@@ -10,6 +10,7 @@ html {
 .app-layout {
     display: flex;
     height: calc(100vh - 60px);
+    overflow: hidden;
 }
 
 .sidebar {
@@ -20,6 +21,8 @@ html {
     display: flex;
     flex-direction: column;
     padding: 15px;
+    flex-shrink: 0;
+    height: 100%;
 }
 
 .main-wrapper {
@@ -27,6 +30,8 @@ html {
     display: flex;
     flex-direction: column;
     background-color: #f5f6f8;
+    min-width: 0;
+    height: 100%;
 }
 
 .top-header {
@@ -44,8 +49,8 @@ html {
     box-sizing: border-box;
     display: flex;
     flex-direction: column;
-    box-sizing: border-box;
-    padding: 30px;
+    padding: 24px;
+    overflow-y: auto;
 }
 
 .container {
@@ -56,10 +61,10 @@ html {
     align-items: center;
 }
 
-/* --- YÜKLEME ALANI (Masaüstü Düzeni) --- */
 .loading-section {
-    margin-top: 30px;
-    width: 70%;
+    margin-top: 20px;
+    width: 100%;
+    max-width: 960px;
     padding: 24px;
     background-color: #2563eb;
     border-radius: 12px;
@@ -221,10 +226,11 @@ html {
 .preview-container {
     display: flex;
     gap: 20px;
-    width: 70%;
+    width: 100%;
+    max-width: 960px;
     margin-top: 20px;
     flex: 1;
-    max-height: 420px;
+    min-height: 380px;
     box-sizing: border-box;
 }
 
@@ -337,7 +343,8 @@ html {
 
 /* --- GEÇMİŞ BELGELER TABLO & SAYFALAMA STİLLERİ --- */
 .receipts-section {
-    width: 70%;
+    width: 100%;
+    max-width: 960px;
     display: flex;
     flex-direction: column;
 }
