@@ -1,4 +1,4 @@
-# 🧾 AI Receipt Extractor (Fiş & Fatura Analiz Uygulaması)
+# 🧾 AI Receipt Extractor
 
 ![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI-0.110%2B-009688?logo=fastapi&logoColor=white)
@@ -6,34 +6,34 @@
 ![SQLite](https://img.shields.io/badge/SQLite-3-003B57?logo=sqlite&logoColor=white)
 ![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)
 
-**AI Receipt Extractor**, yüklenen fiş ve fatura görsellerini **Google Gemini 3.1 Flash-Lite** çok modlu (multimodal) yapay zekâ modeliyle analiz ederek mağaza adı, tarih, fiş numarası, KDV, toplam tutar ve kalem bazlı ürün detaylarını yapılandırılmış JSON formatında çıkaran, kullanıcı doğrulamalı tam kapsamlı (full-stack) bir web uygulamasıdır.
+**AI Receipt Extractor** is a full-stack web application that analyzes uploaded receipt and invoice images using **Google Gemini 3.1 Flash-Lite** multimodal AI. It automatically extracts the merchant name, date, receipt number, tax, total amount, and line-item product details into structured JSON, and stores verified records in SQLite with user authentication.
 
 ---
 
-## ✨ Öne Çıkan Özellikler
+## ✨ Key Features
 
-- **Yapay Zekâ Destekli Görsel Analiz:** Fiş ve fatura görsellerini Google GenAI SDK (`gemini-3.1-flash-lite`) ile saniyeler içinde yapılandırılmış veriye dönüştürür.
-- **Kalem Bazlı Ürün & KDV Çıkarımı:** Her bir ürünün adını, KDV oranını ve birim fiyatını otomatik olarak ayrıştırıp düzenlenebilir tabloya aktarır.
-- **Dinamik Para Birimi Algılama:** Fiş üzerindeki para birimini (`₺`, `$`, `€`, `TRY` vb.) otomatik olarak tespit eder.
-- **Onay & Düzenleme Akışı:** AI tarafından çıkarılan veriler veritabanına kaydedilmeden önce kullanıcı tarafından incelenebilir ve onaylanabilir.
-- **Güvenli Kimlik Doğrulama & API Anahtarı Yönetimi:**
-  - Kullanıcı şifreleri PBKDF2-HMAC-SHA256 ve rastgele salt ile hash'lenir.
-  - Gemini API anahtarı ortam değişkeni (`GEMINI_API_KEY`) üzerinden veya SQLite veritabanında **Fernet (AES-128)** şifrelemesiyle saklanır.
-- **Geçmiş Belgeler & Glassmorphism Arayüz:** Kaydedilen fişler sayfalamalı tabloda listelenir; seçilen fişin orijinal görseli ve ürün detayları modal pencerede görüntülenir.
-- **Mobil Kamera Desteği:** Mobil ve tablet cihazlardan doğrudan kamera ile fiş fotoğrafı çekip yükleme desteği sunar.
+- **AI-Powered Visual Extraction:** Parses receipt and invoice images into structured data in seconds using the Google GenAI SDK (`gemini-3.1-flash-lite`).
+- **Line-Item & Tax Breakdown:** Automatically extracts each product's name, VAT rate, and unit price into an editable table.
+- **Dynamic Currency Detection:** Automatically detects the currency symbol on the receipt (`₺`, `$`, `€`, `TRY`, etc.).
+- **Human-in-the-Loop Confirmation:** Allows users to review and confirm AI-extracted fields before saving them to the database.
+- **Secure Authentication & Key Management:**
+  - User passwords are hashed with PBKDF2-HMAC-SHA256 and a random salt.
+  - The Gemini API key can be provided via environment variable (`GEMINI_API_KEY`) or stored in SQLite encrypted with **Fernet (AES-128)**.
+- **Document History & Glassmorphism UI:** Saved receipts are listed in a paginated table; clicking any entry opens a modal with the original receipt image and line-item details.
+- **Mobile Camera Capture:** Supports capturing and uploading receipt photos directly from mobile and tablet cameras.
 
 ---
 
-## 📸 Örnek Çıktı (Sample Output)
+## 📸 Sample Output
 
-### 1. API Yanıtı (`POST /api/analyze`)
+### 1. API Response (`POST /api/analyze`)
 
-Bir market fişi görseli yüklendiğinde modelin ürettiği ve API'nin döndürdüğü yapılandırılmış JSON çıktısı:
+Structured JSON output returned by the API when a supermarket receipt image is uploaded:
 
 ```json
 {
   "status": "success",
-  "temp_path": "images/temp_market_fisi.jpg",
+  "temp_path": "images/temp_market_receipt.jpg",
   "data": {
     "company_name": "MİGROS TİCARET A.Ş.",
     "receipt_date": "2026-11-18",
@@ -67,26 +67,26 @@ Bir market fişi görseli yüklendiğinde modelin ürettiği ve API'nin döndür
 }
 ```
 
-### 2. Arayüzde Oluşturulan Özet Tablo
+### 2. Rendered Summary & Line Items
 
-| Alan | Değer |
+| Field | Value |
 | :--- | :--- |
-| **Mağaza / Şirket** | MİGROS TİCARET A.Ş. |
-| **Tarih** | 2026-11-18 |
-| **Fiş No** | 0048 |
-| **Toplam KDV** | 34.55 ₺ |
-| **Genel Toplam** | 380.00 ₺ |
+| **Merchant / Store** | MİGROS TİCARET A.Ş. |
+| **Date** | 2026-11-18 |
+| **Receipt No** | 0048 |
+| **Total Tax** | 34.55 ₺ |
+| **Total Amount** | 380.00 ₺ |
 
-| Ürün Adı | KDV Oranı (%) | Birim Fiyat |
+| Product Name | VAT Rate (%) | Unit Price |
 | :--- | :---: | :---: |
-| SÜTAŞ TAM YAĞLI SÜT 1L | %1 | 42.50 ₺ |
-| BARILLA SPAGHETTI 500G | %1 | 39.90 ₺ |
-| LAVAZZA CREMA E GUSTO 250G | %20 | 198.00 ₺ |
-| FAIRY BULAŞIK DETERJANI 650ML | %20 | 99.60 ₺ |
+| SÜTAŞ TAM YAĞLI SÜT 1L | 1% | 42.50 ₺ |
+| BARILLA SPAGHETTI 500G | 1% | 39.90 ₺ |
+| LAVAZZA CREMA E GUSTO 250G | 20% | 198.00 ₺ |
+| FAIRY BULAŞIK DETERJANI 650ML | 20% | 99.60 ₺ |
 
 ---
 
-## 🛠️ Teknoloji Yığını
+## 🛠️ Tech Stack
 
 - **Backend:** Python 3.10+, FastAPI, Uvicorn, SQLite3, Cryptography (Fernet)
 - **AI / Vision:** Google GenAI SDK (`gemini-3.1-flash-lite`), Pillow (PIL)
@@ -94,29 +94,29 @@ Bir market fişi görseli yüklendiğinde modelin ürettiği ve API'nin döndür
 
 ---
 
-## 🔌 API Uç Noktaları (Endpoints)
+## 🔌 API Endpoints
 
-| Metod | Yol | Açıklama |
+| Method | Path | Description |
 | :--- | :--- | :--- |
-| `POST` | `/api/register` | Yeni kullanıcı kaydı oluşturur |
-| `POST` | `/api/login` | Kullanıcı girişi yapar |
-| `POST` | `/api/analyze` | Yüklenen fiş görselini Gemini AI ile analiz eder |
-| `POST` | `/api/confirm-receipt` | Onaylanan fiş ve ürün kalemlerini veritabanına kaydeder |
-| `GET` | `/api/receipts` | Kayıtlı tüm fişleri listeler |
-| `GET` | `/api/receipt/{receipt_id}` | Seçilen fişin detaylarını ve ürün kalemlerini döndürür |
+| `POST` | `/api/register` | Register a new user |
+| `POST` | `/api/login` | Authenticate an existing user |
+| `POST` | `/api/analyze` | Analyze an uploaded receipt image with Gemini AI |
+| `POST` | `/api/confirm-receipt` | Save the confirmed receipt and line items to SQLite |
+| `GET` | `/api/receipts` | List all saved receipts |
+| `GET` | `/api/receipt/{receipt_id}` | Get receipt details and line items by ID |
 
 ---
 
-## 🚀 Kurulum ve Çalıştırma
+## 🚀 Getting Started
 
-### 1. Depoyu Klonlayın
+### 1. Clone the Repository
 
 ```bash
 git clone https://github.com/pelinsusaglam/ai-receipt-extractor.git
 cd ai-receipt-extractor
 ```
 
-### 2. Sanal Ortam Oluşturun ve Bağımlılıkları Yükleyin
+### 2. Create a Virtual Environment and Install Dependencies
 
 **macOS / Linux:**
 ```bash
@@ -132,59 +132,59 @@ python -m venv venv
 pip install -r requirements.txt
 ```
 
-### 3. Gemini API Anahtarını Tanımlayın
+### 3. Configure Your Gemini API Key
 
-Ortam değişkeni olarak tanımlayabilirsiniz:
+Set it as an environment variable:
 ```bash
-export GEMINI_API_KEY="SIZIN_GEMINI_API_KEYINIZ"
+export GEMINI_API_KEY="YOUR_GEMINI_API_KEY"
 ```
 
-Veya AES-128 (Fernet) ile şifrelenmiş olarak SQLite veritabanına kaydedebilirsiniz:
+Or store it encrypted with AES-128 (Fernet) in the SQLite database:
 ```bash
-python -c "from database.db import init_db; from database.security import save_api_key; init_db(); save_api_key('GEMINI_API_KEY', 'SIZIN_GEMINI_API_KEYINIZ')"
+python -c "from database.db import init_db; from database.security import save_api_key; init_db(); save_api_key('GEMINI_API_KEY', 'YOUR_GEMINI_API_KEY')"
 ```
 
-### 4. Kullanıcı Oluşturun (İsteğe Bağlı)
+### 4. Create a User (Optional)
 
-Arayüzdeki kayıt ekranını kullanabilir veya CLI üzerinden kullanıcı ekleyebilirsiniz:
+You can register through the web UI or create a user via the CLI:
 ```bash
-python create_user.py --name "Ad Soyad" --password "guclu_sifre"
+python create_user.py --name "Full Name" --password "strong_password"
 ```
 
-### 5. Uygulamayı Başlatın
+### 5. Run the Server
 
 ```bash
 uvicorn routers.app:app --reload
 ```
 
-Tarayıcıdan **[http://127.0.0.1:8000](http://127.0.0.1:8000)** adresine giderek uygulamayı kullanabilirsiniz.
+Open **[http://127.0.0.1:8000](http://127.0.0.1:8000)** in your browser.
 
 ---
 
-## 📂 Proje Dizin Yapısı
+## 📂 Project Structure
 
 ```text
 ai-receipt-extractor/
 ├── database/
-│   ├── db.py               # SQLite tablo şemaları ve bağlantı yönetimi
-│   └── security.py         # Fernet AES-128 API Key şifreleme & PBKDF2 parola doğrulama
+│   ├── db.py               # SQLite schema and connection management
+│   └── security.py         # Fernet AES-128 key encryption & PBKDF2 password hashing
 ├── services/
-│   └── gemini_service.py   # Google Gemini AI görsel analiz servisi
+│   └── gemini_service.py   # Google Gemini AI receipt vision service
 ├── routers/
-│   └── app.py              # FastAPI endpoint'leri ve statik dosya sunumu
+│   └── app.py              # FastAPI routes and static file serving
 ├── static/
-│   ├── index.html          # SPA Ana Arayüz
-│   ├── css/style.css       # Tasarım sistemi, tablo ve modal stilleri
-│   └── js/script.js        # Fetch API entegrasyonu ve dinamik DOM yönetimi
-├── images/                 # Yüklenen fiş görselleri
-├── create_user.py          # CLI kullanıcı oluşturma aracı
-├── requirements.txt        # Python bağımlılıkları
-├── LICENSE                 # MIT Lisansı
-└── README.md               # Proje dokümantasyonu
+│   ├── index.html          # Main SPA interface
+│   ├── css/style.css       # Design system, table, and modal styles
+│   └── js/script.js        # Fetch API integration and dynamic DOM rendering
+├── images/                 # Uploaded receipt images
+├── create_user.py          # CLI user creation utility
+├── requirements.txt        # Python dependencies
+├── LICENSE                 # MIT License
+└── README.md               # Project documentation
 ```
 
 ---
 
-## 📄 Lisans
+## 📄 License
 
-Bu proje [MIT Lisansı](LICENSE) altında lisanslanmıştır.
+This project is licensed under the [MIT License](LICENSE).
