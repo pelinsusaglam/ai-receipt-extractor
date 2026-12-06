@@ -1,12 +1,13 @@
 import json
+import os
 from PIL import Image
 from google import genai
 from database.security import get_api_key
 
 def analyze_receipt_image(image_path):
-    api_key = get_api_key('GEMINI_API_KEY')
+    api_key = os.environ.get("GEMINI_API_KEY") or get_api_key('GEMINI_API_KEY')
     if not api_key:
-        raise ValueError("GEMINI_API_KEY not found in environment")
+        raise ValueError("GEMINI_API_KEY not found in environment or database")
 
     client = genai.Client(api_key=api_key)
     img = Image.open(image_path)
